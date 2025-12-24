@@ -1,0 +1,232 @@
+{% extends "base.html" %}
+{% block title %}Список товаров{% endblock %}
+
+{% block content %}
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="mb-0"><i class="fas fa-boxes"></i> Товары на складе</h1>
+        <a href="{{ url_for('add') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Добавить товар
+        </a>
+    </div>
+    
+    <!-- Статистика -->
+    {% if statistics %}
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-white bg-primary">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title mb-0">Всего товаров</h6>
+                            <h2 class="mb-0">{{ statistics.total_items }}</h2>
+                        </div>
+                        <i class="fas fa-boxes fa-2x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title mb-0">Общее количество</h6>
+                            <h2 class="mb-0">{{ statistics.total_quantity }}</h2>
+                        </div>
+                        <i class="fas fa-cubes fa-2x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-warning">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title mb-0">Низкий запас</h6>
+                            <h2 class="mb-0">{{ statistics.low_stock }}</h2>
+                        </div>
+                        <i class="fas fa-exclamation-triangle fa-2x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-danger">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title mb-0">Нет в наличии</h6>
+                            <h2 class="mb-0">{{ statistics.out_of_stock }}</h2>
+                        </div>
+                        <i class="fas fa-times-circle fa-2x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Поиск и фильтры -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" action="{{ url_for('index') }}" class="row g-3">
+                <div class="col-md-8">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-search"></i></span>
+                        <input type="text" 
+                               class="form-control" 
+                               name="search" 
+                               placeholder="Поиск по наименованию или описанию..." 
+                               value="{{ search_query }}">
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <select class="form-select" name="sort">
+                        <option value="id" {% if sort_by == 'id' %}selected{% endif %}>По ID</option>
+                        <option value="name" {% if sort_by == 'name' %}selected{% endif %}>По названию</option>
+                        <option value="quantity" {% if sort_by == 'quantity' %}selected{% endif %}>По количеству</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <select class="form-select" name="order">
+                        <option value="desc" {% if order == 'desc' %}selected{% endif %}>По убыванию</option>
+                        <option value="asc" {% if order == 'asc' %}selected{% endif %}>По возрастанию</option>
+                    </select>
+                </div>
+                <div class="col-md-12">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-filter"></i> Применить фильтры
+                    </button>
+                    {% if search_query %}
+                    <a href="{{ url_for('index') }}" class="btn btn-secondary">
+                        <i class="fas fa-times"></i> Сбросить
+                    </a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    {% if groceries %}
+        <div class="table-responsive">
+            <table class="table table-striped table-bordered table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th scope="col">ID</th>
+                        <th scope="col">Наименование</th>
+                        <th scope="col">Описание</th>
+                        <th scope="col">Вес 1 единицы</th>
+                        <th scope="col">Количество</th>
+                        <th scope="col">Цена поставщика</th>
+                        <th scope="col" class="text-center">Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for grocery in groceries %}
+                        <tr>
+                            <td>{{ grocery.id }}</td>
+                            <td>
+                                <strong>
+                                    <a href="{{ url_for('view_grocery', grocery_id=grocery.id) }}" 
+                                       class="text-decoration-none">
+                                        {{ grocery.name }}
+                                    </a>
+                                </strong>
+                            </td>
+                            <td>{{ grocery.description }}</td>
+                            <td>{{ grocery.weight }}</td>
+                            <td>
+                                <span class="badge bg-{{ 'success' if grocery.quantity > 10 else 'warning' if grocery.quantity > 0 else 'danger' }}">
+                                    {{ grocery.quantity }}
+                                </span>
+                            </td>
+                            <td>{{ grocery.price }}</td>
+                            <td class="text-center">
+                                <div class="btn-group" role="group">
+                                    <a href="{{ url_for('view_grocery', grocery_id=grocery.id) }}" 
+                                       class="btn btn-sm btn-info" 
+                                       title="Просмотр">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a href="{{ url_for('edit', grocery_id=grocery.id) }}" 
+                                       class="btn btn-sm btn-warning" 
+                                       title="Редактировать">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <button type="button" 
+                                            class="btn btn-sm btn-danger" 
+                                            title="Удалить"
+                                            onclick="confirmDelete({{ grocery.id }}, '{{ grocery.name }}')">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="mt-3">
+            <p class="text-muted">
+                Всего товаров: <strong>{{ groceries|length }}</strong>
+                {% if search_query %}
+                (найдено по запросу "{{ search_query }}")
+                {% endif %}
+            </p>
+        </div>
+    {% else %}
+        <div class="alert alert-info text-center" role="alert">
+            <i class="fas fa-info-circle fa-3x mb-3"></i>
+            <h4>{% if search_query %}Товары не найдены{% else %}Список товаров пуст{% endif %}</h4>
+            <p>
+                {% if search_query %}
+                По запросу "{{ search_query }}" ничего не найдено. Попробуйте изменить параметры поиска.
+                {% else %}
+                Начните с добавления первого товара на склад.
+                {% endif %}
+            </p>
+            {% if search_query %}
+            <a href="{{ url_for('index') }}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Вернуться к списку
+            </a>
+            {% endif %}
+            <a href="{{ url_for('add') }}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Добавить товар
+            </a>
+        </div>
+    {% endif %}
+    
+    <!-- Модальное окно подтверждения удаления -->
+    <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="deleteModalLabel">Подтверждение удаления</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Вы уверены, что хотите удалить товар <strong id="deleteItemName"></strong>?</p>
+                    <p class="text-danger"><small>Это действие нельзя отменить.</small></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <form id="deleteForm" method="POST" style="display: inline;">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-trash"></i> Удалить
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function confirmDelete(groceryId, groceryName) {
+            document.getElementById('deleteItemName').textContent = groceryName;
+            document.getElementById('deleteForm').action = '/delete/' + groceryId;
+            var deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+            deleteModal.show();
+        }
+    </script>
+{% endblock %}

@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Добавление товара{% endblock %}
+
+{% block content %}
+    <h1><i class="fas fa-plus-circle"></i> Добавление товара</h1>
+    
+    {% if errors %}
+        <div class="alert alert-danger" role="alert">
+            <h5><i class="fas fa-exclamation-triangle"></i> Обнаружены ошибки:</h5>
+            <ul class="mb-0">
+                {% for error in errors %}
+                    <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+    
+    <div class="row">
+        <div class="col-md-8 col-lg-6">
+            <form method="POST" action="{{ url_for('add') }}" novalidate>
+                <div class="mb-3">
+                    <label for="name" class="form-label">
+                        Наименование <span class="text-danger">*</span>
+                    </label>
+                    <input type="text" 
+                           class="form-control {{ 'is-invalid' if errors and 'Наименование' in ' '.join(errors) else '' }}" 
+                           id="name" 
+                           name="name" 
+                           value="{{ name if name else '' }}"
+                           required 
+                           maxlength="100"
+                           placeholder="Введите наименование товара">
+                    <div class="invalid-feedback">
+                        Пожалуйста, введите наименование товара.
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="description" class="form-label">
+                        Описание <span class="text-danger">*</span>
+                    </label>
+                    <textarea class="form-control {{ 'is-invalid' if errors and 'Описание' in ' '.join(errors) else '' }}" 
+                              id="description" 
+                              name="description" 
+                              rows="3"
+                              required 
+                              maxlength="250"
+                              placeholder="Введите описание товара">{{ description if description else '' }}</textarea>
+                    <div class="invalid-feedback">
+                        Пожалуйста, введите описание товара.
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="weight" class="form-label">
+                        Вес 1 единицы <span class="text-danger">*</span>
+                    </label>
+                    <input type="text" 
+                           class="form-control {{ 'is-invalid' if errors and 'Вес' in ' '.join(errors) else '' }}" 
+                           id="weight" 
+                           name="weight" 
+                           value="{{ weight if weight else '' }}"
+                           required 
+                           maxlength="50"
+                           placeholder="Например: 500г, 1кг, 0.5л">
+                    <div class="invalid-feedback">
+                        Пожалуйста, укажите вес единицы товара.
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="quantity" class="form-label">
+                        Количество <span class="text-danger">*</span>
+                    </label>
+                    <input type="number" 
+                           class="form-control {{ 'is-invalid' if errors and 'Количество' in ' '.join(errors) else '' }}" 
+                           id="quantity" 
+                           name="quantity" 
+                           value="{{ quantity if quantity else '' }}"
+                           required 
+                           min="0"
+                           step="1"
+                           placeholder="Введите количество">
+                    <div class="invalid-feedback">
+                        Пожалуйста, введите количество (целое число, не меньше 0).
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="price" class="form-label">
+                        Цена поставщика <span class="text-danger">*</span>
+                    </label>
+                    <input type="text" 
+                           class="form-control {{ 'is-invalid' if errors and 'Цена' in ' '.join(errors) else '' }}" 
+                           id="price" 
+                           name="price" 
+                           value="{{ price if price else '' }}"
+                           required 
+                           maxlength="50"
+                           placeholder="Например: 150 руб, $5.99">
+                    <div class="invalid-feedback">
+                        Пожалуйста, укажите цену поставщика.
+                    </div>
+                </div>
+                
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                    <a href="{{ url_for('index') }}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Назад
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Сохранить
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock %}
