@@ -9,6 +9,7 @@
 - [Требования](#требования)
 - [Установка](#установка)
 - [Использование](#использование)
+- [Docker](#docker)
 - [Структура проекта](#структура-проекта)
 - [API Endpoints](#api-endpoints)
 - [База данных](#база-данных)
@@ -38,24 +39,28 @@
 
 ## 🛠️ Технологии
 
-- **Python 3.7+** - язык программирования
+- **Python 3.11+** - язык программирования
 - **Flask 2.3.3** - веб-фреймворк
 - **Flask-SQLAlchemy 3.0.5** - ORM для работы с базой данных
 - **SQLite** - база данных
 - **Bootstrap 5** - CSS фреймворк для UI
 - **Font Awesome 6** - иконки
+- **Docker** - контейнеризация приложения
 
 ## 📦 Требования
 
 - Python 3.7 или выше
 - pip (менеджер пакетов Python)
+- Docker (опционально, для контейнеризации)
 
 ## 🚀 Установка
 
-1. **Клонируйте репозиторий** (если используете Git):
+### Вариант 1: Локальная установка
+
+1. **Клонируйте репозиторий**:
    ```bash
-   git clone <repository-url>
-   cd CURSOR
+   git clone https://github.com/Astalex-s/Supermarket_warehouse.git
+   cd Supermarket_warehouse
    ```
 
 2. **Создайте виртуальное окружение** (рекомендуется):
@@ -89,11 +94,39 @@
    python seed_data.py --clear
    ```
 
+### Вариант 2: Использование Docker (рекомендуется)
+
+1. **Клонируйте репозиторий**:
+   ```bash
+   git clone https://github.com/Astalex-s/Supermarket_warehouse.git
+   cd Supermarket_warehouse
+   ```
+
+2. **Запустите с помощью Docker Compose**:
+   ```bash
+   docker-compose up -d
+   ```
+
+   Или используйте готовый образ из Docker Hub:
+   ```bash
+   docker pull alxastech/supermarket-app:latest
+   docker run -d -p 5000:5000 alxastech/supermarket-app:latest
+   ```
+
+Подробнее о Docker см. в [DOCKER.md](DOCKER.md)
+
 ## 💻 Использование
 
 1. **Запустите приложение**:
+   
+   Локально:
    ```bash
    python app.py
+   ```
+   
+   Или через Docker:
+   ```bash
+   docker-compose up -d
    ```
 
 2. **Откройте браузер** и перейдите по адресу:
@@ -103,13 +136,35 @@
 
 3. **Используйте приложение**:
    - Просматривайте список товаров на главной странице
+   - Используйте поиск и фильтры для быстрого поиска товаров
    - Нажмите "Добавить товар" для добавления нового товара
-   - Заполните форму и сохраните товар
+   - Редактируйте или удаляйте товары через кнопки действий
+
+## 🐳 Docker
+
+Приложение полностью готово к запуску в Docker контейнере.
+
+### Быстрый старт с Docker Compose
+
+```bash
+docker-compose up -d
+```
+
+### Готовый образ на Docker Hub
+
+Образ доступен по адресу: [alxastech/supermarket-app](https://hub.docker.com/r/alxastech/supermarket-app)
+
+```bash
+docker pull alxastech/supermarket-app:latest
+docker run -d -p 5000:5000 alxastech/supermarket-app:latest
+```
+
+Подробная документация по Docker находится в файле [DOCKER.md](DOCKER.md)
 
 ## 📁 Структура проекта
 
 ```
-CURSOR/
+Supermarket_warehouse/
 │
 ├── app.py                 # Основной файл приложения Flask
 ├── models.py              # Модели базы данных (SQLAlchemy)
@@ -117,18 +172,24 @@ CURSOR/
 ├── seed_data.py           # Скрипт для добавления тестовых данных
 ├── requirements.txt       # Зависимости проекта
 ├── README.md             # Документация проекта
+├── DOCKER.md             # Документация по Docker
+│
+├── Dockerfile            # Docker образ приложения
+├── docker-compose.yml    # Конфигурация Docker Compose
+├── .dockerignore         # Исключения для Docker
+├── push_to_dockerhub.ps1 # Скрипт для загрузки в Docker Hub
 │
 ├── static/               # Статические файлы
 │   └── custom.css        # Кастомные стили
 │
 └── templates/            # HTML шаблоны
     ├── base.html         # Базовый шаблон
-    ├── index.html        # Главная страница (список товаров с поиском и статистикой)
-    ├── add.html          # Страница добавления товара
-    ├── edit.html         # Страница редактирования товара
-    ├── view.html         # Страница детального просмотра товара
-    ├── 404.html          # Страница ошибки 404
-    └── 500.html          # Страница ошибки 500
+    ├── index.html         # Главная страница (список товаров с поиском и статистикой)
+    ├── add.html           # Страница добавления товара
+    ├── edit.html          # Страница редактирования товара
+    ├── view.html          # Страница детального просмотра товара
+    ├── 404.html           # Страница ошибки 404
+    └── 500.html           # Страница ошибки 500
 ```
 
 ## 🔌 API Endpoints
@@ -224,7 +285,7 @@ API endpoint для получения списка товаров в JSON фо�
 | `created_at` | DateTime | Дата и время создания записи |
 
 ### Файл базы данных
-База данных SQLite сохраняется в файле `groceries.db` в корне проекта.
+База данных SQLite сохраняется в файле `groceries.db` в директории `instance/` проекта.
 
 ## 🔧 Разработка
 
@@ -315,8 +376,8 @@ API endpoint для получения списка товаров в JSON фо�
 
 ## 🐛 Известные проблемы
 
-- При первом запуске может потребоваться создание папки `static` вручную
 - База данных создается автоматически при первом запуске приложения
+- При использовании Docker данные сохраняются в volume `instance/`
 
 ## 📄 Лицензия
 
@@ -324,7 +385,12 @@ API endpoint для получения списка товаров в JSON фо�
 
 ## 👨‍💻 Автор
 
-Проект основан на примере из репозитория [flask_projects](https://github.com/natkaida/flask_projects/tree/main/6_supermarket)
+Проект разработан на основе примера из репозитория [flask_projects](https://github.com/natkaida/flask_projects/tree/main/6_supermarket)
+
+## 🔗 Ссылки
+
+- **GitHub репозиторий**: [Supermarket_warehouse](https://github.com/Astalex-s/Supermarket_warehouse)
+- **Docker Hub**: [alxastech/supermarket-app](https://hub.docker.com/r/alxastech/supermarket-app)
 
 ## 🙏 Благодарности
 
@@ -335,4 +401,3 @@ API endpoint для получения списка товаров в JSON фо�
 ---
 
 **Приятного использования! 🎉**
-
